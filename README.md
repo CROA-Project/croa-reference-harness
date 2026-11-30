@@ -83,10 +83,14 @@ When the built package is installed, the public CLI is available:
 croa --version
 croa demo
 croa demo permit
-croa demo deny
-croa demo replay
-croa test
+croa demo replay-blocked
+croa demo trajectory
+croa scenarios
 ```
+
+The CLI is a demonstrator, not proof of CROA conformance. `croa demo` runs one scenario: `permit`
+(positive path, the default), `replay-blocked` (NT-003) or `trajectory` (NT-006). `croa scenarios`
+runs every demonstrator scenario; its summary is not a conformance result.
 
 ## What it demonstrates
 
