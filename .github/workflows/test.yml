@@ -126,3 +126,4 @@ jobs:
         run: |
           python -m unittest tests.test_mrh.TestEventSchemaConformance -v
           python -m unittest tests.test_mrh.TestAppendixQ tests.test_mrh.TestEvidencePack -v
+          python -m unittest tests.test_admission_rejection_evidence.TestNewFieldsSchemaConformance -v
