@@ -1,42 +1,23 @@
-"""Regression tests for two evidence defects: exception-scope coverage in C2, and the
-structure of ADMISSION_REJECTED events.
+"""Regression tests for the structure of ADMISSION_REJECTED events.
 
-Install as ``tests/test_exception_scope_and_admission_evidence.py``. Standard library
-only, public MRH API only, generic invariants and subjects. Every assertion message names
-the CROA v1.0.1 section it relies on.
+Standard library only, public MRH API only, generic subjects. Every assertion message
+names the CROA v1.0.1 section it relies on.
 
-1. Exception scope (C2, ``ExecutionGovernor.evaluate``).
-   A valid, unspent authorization bound to an action used to cover *every* invariant
-   that action violated, whatever its ``exception_scope.waived_invariants`` named. The
-   specification is narrower:
+A refusal on the target and a refusal on the action class both carry
+``event.rejection_reason = UNAUTHORIZED_ACTION_CLASS`` -- the enumeration is closed
+(§4.7.1) and §4.9.1 names that value for a failed admission predicate -- and the
+attempted target and the failing dimension were only available as free text.
+``TestAdmissionRejectionEvidence`` requires three structured, non-normative fields on
+every ADMISSION_REJECTED event (``attempted_target``, ``rejection_basis``,
+``rejection_dimension``). It also requires the normative fields and the closed
+``event.rejection_reason`` values to be unchanged.
 
-   * Part II §4.4.2 step 5 denies when "no valid authorization artifact from C1 (see
-     §4.3.1) covers the violation"; PERMIT_WITH_AUTHORIZATION is an "invariant violation
-     covered by a valid authorization artifact";
-   * §4.3.1: the artifact carries "the identifier(s) of the specific enterprise
-     governance invariant(s) this authorization overrides -- never a wildcard";
-   * Part I §2.5: an authorized exception needs an artifact "whose declared scope covers
-     exactly this violation", and "an authorization artifact does not relax any invariant
-     outside its declared scope".
+On an unpatched tree the field tests are expected to fail. The enumeration test is
+expected to pass on both trees: it guards behaviour the fix must not change.
 
-   ``TestExceptionScopeCoverage`` requires a DENY whenever a violated invariant is not in
-   the waived set, and requires the C5 record of an admitted waiver to name exactly what
-   was waived and under which authorization.
-
-2. Admission-rejection evidence (Agent Surface, ``Harness._reject``).
-   A refusal on the target and a refusal on the action class both carry
-   ``event.rejection_reason = UNAUTHORIZED_ACTION_CLASS`` -- the enumeration is closed
-   (§4.7.1) and §4.9.1 names that value for a failed admission predicate -- and the
-   attempted target and the failing dimension were only available as free text.
-   ``TestAdmissionRejectionEvidence`` requires three structured, non-normative fields on
-   every ADMISSION_REJECTED event (``attempted_target``, ``rejection_basis``,
-   ``rejection_dimension``). It also requires the normative fields and the closed
-   ``event.rejection_reason`` values to be unchanged.
-
-On an unpatched tree, the denial and C5-record tests of the first class and the field
-tests of the second class are expected to fail. The admission, single-use and
-enumeration tests are expected to pass on both trees: they guard behaviour the fix must
-not change.
+The invariant registry and ``_flow`` helper below are used only by
+``TestNewFieldsSchemaConformance``, so that DENY, PERMIT and ECC_COMPILED events are
+validated alongside ADMISSION_REJECTED.
 """
 import copy
 import os
